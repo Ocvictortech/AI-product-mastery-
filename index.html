@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Product Mastery — Your Private Tutor</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #f0d98a;
+    --rust: #c0441b;
+    --sage: #3a5a40;
+    --cream: #faf7f2;
+    --muted: #7a7060;
+    --border: #d4c9b0;
+    --card-bg: #ffffff;
+    --accent: #1a3a2a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* HEADER */
+  .hero {
+    position: relative;
+    padding: 3rem 1.5rem 2rem;
+    border-bottom: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '{ }';
+    position: absolute;
+    right: -1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Syne', sans-serif;
+    font-size: 10rem;
+    font-weight: 800;
+    color: rgba(201,168,76,0.12);
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero h1 span { color: var(--gold); }
+
+  .hero-sub {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 1.05rem;
+    color: rgba(245,240,232,0.7);
+    max-width: 560px;
+  }
+
+  .pareto-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    padding: 0.35rem 0.85rem;
+    border-radius: 2px;
+    margin-bottom: 1.25rem;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    background: var(--cream);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tabs::-webkit-scrollbar { height: 0; }
+
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 0.9rem 1.1rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    color: var(--ink);
+    border-bottom-color: var(--gold);
+  }
+
+  .tab-btn:hover:not(.active) { color: var(--ink); }
+
+  /* PANELS */
+  .panel { display: none; padding: 1.5rem; max-width: 720px; margin: 0 auto; }
+  .panel.active { display: block; animation: fadeUp 0.3s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+
+  .section-intro {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 1.75rem;
+    line-height: 1.6;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    position: relative;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .card:hover { border-color: var(--gold); transform: translateY(-1px); }
+
+  .card-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--gold-light);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .card p {
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: #444;
+  }
+
+  .card-tag {
+    display: inline-block;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+    margin-bottom: 0.6rem;
+    color: var(--muted);
+  }
+
+  .card-tag.gold { background: var(--gold); color: var(--ink); border-color: var(--gold); font-weight: 700; }
+  .card-tag.rust { background: var(--rust); color: white; border-color: var(--rust); }
+  .card-tag.sage { background: var(--sage); color: white; border-color: var(--sage); }
+
+  /* STEP LIST */
+  .step-list { list-style: none; padding: 0; margin-bottom: 1.25rem; }
+  .step-list li {
+    display: flex;
+    gap: 0.85rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+  .step-list li:last-child { border-bottom: none; }
+
+  .step-num {
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    background: var(--ink);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 800;
+    border-radius: 2px;
+    margin-top: 0.1rem;
+  }
+
+  /* HIGHLIGHT BOX */
+  .highlight {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 4px;
+    padding: 1.1rem 1.25rem;
+    margin: 1.25rem 0;
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+
+  .highlight strong { color: var(--gold); }
+
+  /* MONEY TABLE */
+  .money-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .money-card {
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .money-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.6rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .money-header span:first-child {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .money-header .earn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gold);
+  }
+
+  .money-body {
+    background: var(--card-bg);
+    padding: 0.85rem 1rem;
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: #444;
+  }
+
+  .money-body ul { padding-left: 1.1rem; }
+  .money-body li { margin-bottom: 0.25rem; }
+
+  /* PROJECT CARD */
+  .project-card {
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 1.1rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .project-card:hover { border-color: var(--gold); }
+
+  .project-header {
+    background: var(--ink);
+    padding: 0.85rem 1.1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .project-level {
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 2px;
+    font-weight: 500;
+    margin-top: 0.1rem;
+  }
+
+  .level-1 { background: var(--sage); color: white; }
+  .level-2 { background: #2a6a4a; color: white; }
+  .level-3 { background: #a06020; color: white; }
+  .level-4 { background: #b03010; color: white; }
+  .level-5 { background: var(--rust); color: white; }
+
+  .project-title-wrap { flex: 1; }
+
+  .project-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--paper);
+    margin-bottom: 0.2rem;
+  }
+
+  .project-subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: rgba(245,240,232,0.55);
+  }
+
+  .project-body {
+    background: var(--card-bg);
+    padding: 1rem 1.1rem;
+  }
+
+  .project-body p {
+    font-size: 0.8rem;
+    line-height: 1.65;
+    color: #444;
+    margin-bottom: 0.6rem;
+  }
+
+  .project-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0;
+  }
+
+  .project-steps li {
+    font-size: 0.78rem;
+    padding: 0.3rem 0;
+    padding-left: 1rem;
+    position: relative;
+    color: #333;
+    line-height: 1.5;
+  }
+
+  .project-steps li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 0.7rem;
+  }
+
+  .project-tool-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.75rem;
+  }
+
+  .tool-chip {
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.55rem;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* TUTOR SECTION */
+  .tutor-box {
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+
+  .tutor-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.75rem 1rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tutor-dot {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .tutor-messages {
+    background: #fafaf8;
+    padding: 1rem;
+    min-height: 160px;
+    max-height: 280px;
+    overflow-y: auto;
+    font-size: 0.8rem;
+    line-height: 1.7;
+  }
+
+  .msg {
+    margin-bottom: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    line-height: 1.65;
+  }
+
+  .msg.ai {
+    background: var(--ink);
+    color: var(--paper);
+    border-left: 3px solid var(--gold);
+    margin-right: 1.5rem;
+  }
+
+  .msg.ai strong { color: var(--gold); }
+
+  .msg.user {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    margin-left: 1.5rem;
+    color: var(--ink);
+  }
+
+  .msg-label {
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    opacity: 0.6;
+    margin-bottom: 0.3rem;
+  }
+
+  .tutor-input-row {
+    display: flex;
+    border-top: 1.5px solid var(--border);
+  }
+
+  .tutor-input {
+    flex: 1;
+    padding: 0.85rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    border: none;
+    background: var(--cream);
+    color: var(--ink);
+    resize: none;
+    outline: none;
+  }
+
+  .tutor-send {
+    padding: 0 1.25rem;
+    background: var(--gold);
+    border: none;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: var(--ink);
+    letter-spacing: 0.05em;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .tutor-send:hover { background: var(--gold-light); }
+  .tutor-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .loading-dots {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .loading-dots span {
+    width: 5px; height: 5px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: dot-bounce 1.2s infinite;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dot-bounce {
+    0%, 100% { transform: translateY(0); opacity: 0.4; }
+    50% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+  }
+
+  /* CALLOUT */
+  .callout {
+    border-left: 3px solid var(--gold);
+    background: var(--cream);
+    padding: 0.85rem 1rem;
+    margin: 1rem 0;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    color: #333;
+  }
+
+  .callout strong { color: var(--ink); font-family: 'Syne', sans-serif; }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 0.35rem 0 0.75rem;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--rust));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 2rem 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    font-family: 'DM Mono', monospace;
+    margin-top: 2rem;
+  }
+
+  .footer strong { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="pareto-badge">⚡ PARETO ACCELERATOR — 20% EFFORT → 80% RESULTS</div>
+  <p class="hero-label">Your Private AI Products Tutor</p>
+  <h1>Master <span>AI-Assisted</span><br>Digital Products</h1>
+  <p class="hero-sub">Vibecoding · Automation · Agency — from zero to income, step by step.</p>
+</div>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('roadmap', this)">🗺 Roadmap</button>
+  <button class="tab-btn" onclick="switchTab('projects', this)">🛠 Projects</button>
+  <button class="tab-btn" onclick="switchTab('money', this)">💰 Income</button>
+  <button class="tab-btn" onclick="switchTab('tutor', this)">🎓 Tutor</button>
+</nav>
+
+<!-- ===== ROADMAP PANEL ===== -->
+<div id="panel-roadmap" class="panel active">
+  <p class="section-label">The 20/80 Framework</p>
+  <h2 class="section-title">The 5 Core Skills That Drive Everything</h2>
+  <p class="section-intro">Forget tutorials. These five clusters are the only things that move the needle. Master them in order.</p>
+
+  <div class="card">
+    <div class="card-num">01</div>
+    <span class="card-tag gold">FOUNDATION</span>
+    <div class="card-title">Prompt Engineering — Your New Superpower</div>
+    <p>Everything runs on this. A bad prompt gets you garbage. A great prompt builds a full app. Learn to give AI <strong>role + context + format + constraints</strong> in one shot.</p>
+    <div class="callout">
+      <strong>Real Example:</strong> Instead of "make a landing page," say: "You are a senior UI developer. Build a single-page HTML landing page for a Nigerian expense tracker app targeting market women aged 25–45. Use warm earth tones, large buttons for mobile, and include a CTA button that says 'Start Free'. No frameworks."
+    </div>
+    <ul class="step-list">
+      <li><span class="step-num">1</span><span>Learn the 4-part prompt formula: <strong>Role → Context → Output Format → Constraints</strong></span></li>
+      <li><span class="step-num">2</span><span>Practice "prompt chaining" — break big tasks into smaller AI steps</span></li>
+      <li><span class="step-num">3</span><span>Learn to critique AI output and iterate — 2nd prompt is almost always better than 1st</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-num">02</div>
+    <span class="card-tag sage">VIBECODING</span>
+    <div class="card-title">Build Real Products Without Deep Coding</div>
+    <p>Vibecoding = describing what you want in plain language, letting AI write the code, then guiding, testing, and deploying it. You are the <em>architect</em>, AI is the <em>builder</em>.</p>
+    <div class="callout">
+      <strong>Real Example (Victor's world):</strong> Your KudiTrack and Swift Mart apps were already vibecoding. The skill now is doing it faster, with less back-and-forth, and for clients.
+    </div>
+    <ul class="step-list">
+      <li><span class="step-num">1</span><span>Start with Claude or ChatGPT → build a single-file HTML tool (calculator, tracker, generator)</span></li>
+      <li><span class="step-num">2</span><span>Learn basic HTML/CSS <em>reading</em> (not writing) — so you can spot and fix AI errors</span></li>
+      <li><span class="step-num">3</span><span>Deploy free to GitHub Pages, Netlify, or Vercel in under 10 minutes</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-num">03</div>
+    <span class="card-tag rust">AUTOMATION</span>
+    <div class="card-title">Make AI Do Repetitive Work For You</div>
+    <p>Automation = AI + triggers. You set it up once, it runs forever. This is where clients pay recurring fees, and where you build passive systems.</p>
+    <div class="callout">
+      <strong>Real Example:</strong> A WhatsApp chatbot that answers customer FAQs for a Lagos restaurant 24/7 — built with Make.com, a free Google Sheet menu, and an AI prompt. Zero coding. ₦30,000–₦80,000 setup fee + monthly retainer.
+    </div>
+    <ul class="step-list">
+      <li><span class="step-num">1</span><span>Learn <strong>Make.com</strong> (free tier): connect apps with triggers → actions</span></li>
+      <li><span class="step-num">2</span><span>Automate one real task: auto-reply email, social post scheduling, lead capture</span></li>
+      <li><span class="step-num">3</span><span>Add AI to your automation: use Make → OpenAI/Claude API to generate responses</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-num">04</div>
+    <span class="card-tag gold">AI AGENCY</span>
+    <div class="card-title">Package Your Skills Into a Sellable Service</div>
+    <p>An AI agency is just you solving specific problems for specific businesses using AI tools. You don't need a team to start. Your first "agency" is just you + a clear offer.</p>
+    <div class="callout">
+      <strong>Real Example:</strong> "I build AI-powered customer service chatbots for Nigerian SMEs. Setup: ₦50,000. Monthly management: ₦15,000." That's a ₦230,000/year client from one project.
+    </div>
+    <ul class="step-list">
+      <li><span class="step-num">1</span><span>Pick ONE niche (churches, restaurants, schools, fashion brands)</span></li>
+      <li><span class="step-num">2</span><span>Build ONE demo/portfolio project for that niche</span></li>
+      <li><span class="step-num">3</span><span>Sell via WhatsApp outreach, LinkedIn, or local business groups first</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-num">05</div>
+    <span class="card-tag">DIGITAL PRODUCTS</span>
+    <div class="card-title">Create Once, Sell Forever</div>
+    <p>Use AI to create ebooks, templates, prompt packs, mini-courses, and tools — then sell them on Gumroad, Selar, or your own site. This stacks on your existing book-publishing work.</p>
+    <div class="callout">
+      <strong>Real Example (fits your work):</strong> A "50 AI Prompts for Nigerian Christian Entrepreneurs" PDF — takes 2 hours with Claude, sells at ₦2,000–₦5,000 on Selar. 100 sales = ₦200K–₦500K.
+    </div>
+    <ul class="step-list">
+      <li><span class="step-num">1</span><span>Use Claude to draft, structure, and refine a short ebook or template pack</span></li>
+      <li><span class="step-num">2</span><span>List on <strong>Selar.co</strong> (Nigerian-friendly) — accepts Naira, no PayPal needed</span></li>
+      <li><span class="step-num">3</span><span>Drive traffic via WhatsApp broadcast lists and Facebook groups</span></li>
+    </ul>
+  </div>
+
+  <div class="highlight">
+    <strong>The 20% that matters most:</strong> Prompt engineering powers every other skill. Master it first. Everything else — vibecoding, automation, agency, products — runs on top of it. One week of daily prompt practice beats three months of passive tutorial watching.
+  </div>
+</div>
+
+<!-- ===== PROJECTS PANEL ===== -->
+<div id="panel-projects" class="panel">
+  <p class="section-label">5 Hands-On Projects</p>
+  <h2 class="section-title">Build Real Things. Learn Fast.</h2>
+  <p class="section-intro">Each project teaches a real skill, produces a real product, and can generate real income. Do them in order.</p>
+
+  <div class="project-card">
+    <div class="project-header">
+      <span class="project-level level-1">BEGINNER</span>
+      <div class="project-title-wrap">
+        <div class="project-title">Project 1 — AI-Powered Bible Verse Generator</div>
+        <div class="project-subtitle">Skill: Prompt Engineering + Vibecoding + HTML tool</div>
+      </div>
+    </div>
+    <div class="project-body">
+      <p>Build a single HTML page where a user types a life situation (e.g. "I'm anxious about money") and it returns 3 relevant Bible verses with short devotional thoughts — powered by Claude API inside the page.</p>
+      <p><strong>Why:</strong> Combines your faith background + vibecoding + API basics. Zero cost to build. Immediately shareable with your church or audience.</p>
+      <ul class="project-steps">
+        <li>Ask Claude to generate the full HTML file with a text input, submit button, and results area</li>
+        <li>Add the Claude API call inside a script tag (use the artifact AI pattern)</li>
+        <li>Test it, share it in a WhatsApp group, collect feedback</li>
+        <li>Optionally: add a "Share this verse" WhatsApp button</li>
+      </ul>
+      <div class="project-tool-row">
+        <span class="tool-chip">Claude / ChatGPT</span>
+        <span class="tool-chip">Single HTML file</span>
+        <span class="tool-chip">Netlify Deploy</span>
+        <span class="tool-chip">~2–3 hours</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="project-card">
+    <div class="project-header">
+      <span class="project-level level-2">BEGINNER+</span>
+      <div class="project-title-wrap">
+        <div class="project-title">Project 2 — Automated WhatsApp Business Reply Bot</div>
+        <div class="project-subtitle">Skill: No-code Automation (Make.com)</div>
+      </div>
+    </div>
+    <div class="project-body">
+      <p>Build an automation that reads incoming messages from a Google Form or Typeform (acting as a customer enquiry), generates an AI response, and sends it via Gmail or WhatsApp Business (via Twilio free tier).</p>
+      <p><strong>Why:</strong> This is a service you can sell to local businesses TODAY for ₦30,000–₦80,000. You'll understand automation loops, webhooks, and AI text generation in real use.</p>
+      <ul class="project-steps">
+        <li>Create a free Make.com account. Build a scenario: Google Form → Gmail auto-reply</li>
+        <li>Add an OpenAI/Claude module: feed the question in, get an AI-written answer out</li>
+        <li>Test with 5 fake customer enquiries</li>
+        <li>Document your setup as a "case study" — this becomes your portfolio</li>
+      </ul>
+      <div class="project-tool-row">
+        <span class="tool-chip">Make.com</span>
+        <span class="tool-chip">Google Forms</span>
+        <span class="tool-chip">OpenAI API</span>
+        <span class="tool-chip">~4–5 hours</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="project-card">
+    <div class="project-header">
+      <span class="project-level level-3">INTERMEDIATE</span>
+      <div class="project-title-wrap">
+        <div class="project-title">Project 3 — AI Business Name + Branding Kit Generator</div>
+        <div class="project-subtitle">Skill: AI Product + Prompt Chaining + Sellable Tool</div>
+      </div>
+    </div>
+    <div class="project-body">
+      <p>Build a web tool where a Nigerian entrepreneur enters their business type and target audience — the app returns: 5 business names, a tagline, brand colors (hex codes), and a 3-sentence brand story. All AI-generated.</p>
+      <p><strong>Why:</strong> This is a real product small business owners in Nigeria will pay ₦1,500–₦3,000 to use. You can sell it as a one-time tool or offer it as a freelance service ("I'll set up your brand kit for ₦15,000").</p>
+      <ul class="project-steps">
+        <li>Build the UI with vibecoding: input form + results display with color swatches</li>
+        <li>Write a detailed system prompt for the AI with Nigerian context baked in</li>
+        <li>Parse the JSON response to display names, colors, and brand story separately</li>
+        <li>Host it and add a Paystack payment wall for access (or sell credits)</li>
+      </ul>
+      <div class="project-tool-row">
+        <span class="tool-chip">Claude API</span>
+        <span class="tool-chip">React or HTML</span>
+        <span class="tool-chip">Paystack</span>
+        <span class="tool-chip">~1–2 days</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="project-card">
+    <div class="project-header">
+      <span class="project-level level-4">INTERMEDIATE+</span>
+      <div class="project-title-wrap">
+        <div class="project-title">Project 4 — AI Student Result Analyzer (ResultPro Add-on)</div>
+        <div class="project-subtitle">Skill: AI + Existing Product Enhancement + Upsell</div>
+      </div>
+    </div>
+    <div class="project-body">
+      <p>Extend your existing ResultPro Mobile app with an AI "Teacher's Comment Generator" — paste a student's scores and the AI writes a personalized, professional end-of-term teacher comment in seconds.</p>
+      <p><strong>Why:</strong> You already have the product. Adding AI makes it worth 3× more. Nigerian school owners pay ₦5,000–₦15,000 for apps that save admin time. This is your upgrade path to a premium tier.</p>
+      <ul class="project-steps">
+        <li>Add a new "AI Comments" section to ResultPro with subject scores as input</li>
+        <li>Write a prompt: "You are a Nigerian primary school teacher. Write a warm, professional end-of-term comment for a student who scored: [scores]. Mention strengths and one improvement area."</li>
+        <li>Output: copy-ready comment. Add a "Copy" button for teachers</li>
+        <li>Gate this feature behind your premium payment flow</li>
+      </ul>
+      <div class="project-tool-row">
+        <span class="tool-chip">Claude API</span>
+        <span class="tool-chip">ResultPro HTML</span>
+        <span class="tool-chip">localStorage</span>
+        <span class="tool-chip">~1 day</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="project-card">
+    <div class="project-header">
+      <span class="project-level level-5">ADVANCED</span>
+      <div class="project-title-wrap">
+        <div class="project-title">Project 5 — Full AI Agency Client Deliverable</div>
+        <div class="project-subtitle">Skill: Client Work, Agency Packaging, Recurring Revenue</div>
+      </div>
+    </div>
+    <div class="project-body">
+      <p>Pick a real Nigerian business (church, school, boutique, restaurant) and build them a complete AI starter pack: (1) an AI FAQ chatbot, (2) automated monthly email newsletter generation, (3) a simple social caption generator for their niche.</p>
+      <p><strong>Why:</strong> This is your first real agency project — even if you do it for free or cheap as a portfolio piece. It teaches scope management, client communication, and how to package your skills as a service with a recurring component.</p>
+      <ul class="project-steps">
+        <li>Map the client's 10 most common customer questions → build FAQ prompt</li>
+        <li>Automate monthly newsletter: Make.com + Google Doc template + Claude = auto-draft every 30 days</li>
+        <li>Build a caption tool: they paste their product, it gives 5 Instagram/Facebook captions</li>
+        <li>Package as a PDF proposal with setup fee (₦50K) + monthly retainer (₦15K)</li>
+      </ul>
+      <div class="project-tool-row">
+        <span class="tool-chip">Make.com</span>
+        <span class="tool-chip">Claude API</span>
+        <span class="tool-chip">Google Docs</span>
+        <span class="tool-chip">Canva/PDF Proposal</span>
+        <span class="tool-chip">~3–5 days</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MONEY PANEL ===== -->
+<div id="panel-money" class="panel">
+  <p class="section-label">Income Paths</p>
+  <h2 class="section-title">How to Make Money With This</h2>
+  <p class="section-intro">Six paths — from zero capital to scalable business. Pick one and go deep before spreading out.</p>
+
+  <div class="money-grid">
+    <div class="money-card">
+      <div class="money-header">
+        <span>1. Freelance Vibecoder</span>
+        <span class="earn">₦50K–₦300K / project</span>
+      </div>
+      <div class="money-body">
+        Build web tools and mini-apps for small businesses using AI. One client per month changes everything.
+        <ul>
+          <li>Sell on Fiverr (international $) or WhatsApp/LinkedIn (local ₦)</li>
+          <li>Offer: landing pages, booking tools, calculators, form apps</li>
+          <li>Start with 1 niche: schools, churches, fashion brands</li>
+          <li>Portfolio needed: 2–3 live demo projects</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="money-card">
+      <div class="money-header">
+        <span>2. Automation Consultant</span>
+        <span class="earn">₦30K–₦80K setup + retainer</span>
+      </div>
+      <div class="money-body">
+        Help businesses automate repetitive tasks — order management, follow-up emails, social posting.
+        <ul>
+          <li>Charge setup fee + monthly maintenance fee</li>
+          <li>Tools: Make.com, Zapier, Google Sheets + AI</li>
+          <li>Target: small businesses spending time on manual admin</li>
+          <li>10 clients × ₦15K/month = ₦150K/month recurring</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="money-card">
+      <div class="money-header">
+        <span>3. Digital Product Creator</span>
+        <span class="earn">₦2K–₦10K per unit, passive</span>
+      </div>
+      <div class="money-body">
+        Sell AI-assisted ebooks, templates, prompt packs, and guides on Selar.co or Gumroad.
+        <ul>
+          <li>Your existing books + AI content generation = faster publishing pipeline</li>
+          <li>Prompt packs for pastors, teachers, entrepreneurs = easy wins</li>
+          <li>Bundle 3 products = higher cart value</li>
+          <li>Selar.co accepts Naira and Nigerian cards natively</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="money-card">
+      <div class="money-header">
+        <span>4. AI Coaching & Training</span>
+        <span class="earn">₦15K–₦50K per student</span>
+      </div>
+      <div class="money-body">
+        Teach what you know. Short WhatsApp courses or live Zoom workshops on AI tools for Nigerian entrepreneurs.
+        <ul>
+          <li>Course title idea: "Build Your First AI App in 48 Hours" — ₦15,000</li>
+          <li>Cohort of 20 students = ₦300,000 in one weekend</li>
+          <li>Your pastoral teaching voice is a natural fit for coaching</li>
+          <li>Sell via WhatsApp broadcast + Selar payment link</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="money-card">
+      <div class="money-header">
+        <span>5. Remote Freelance (International)</span>
+        <span class="earn">$500–$3,000 / project USD</span>
+      </div>
+      <div class="money-body">
+        Offer AI automation and no-code development to international clients on Fiverr, Upwork, or LinkedIn.
+        <ul>
+          <li>Fiverr gigs: "I'll build a Make.com automation for your business" — $150–$500</li>
+          <li>Upwork: AI content workflow setup, chatbot building, prompt engineering</li>
+          <li>Receive in USD → receive via Payoneer or Grey/Chipper Cash</li>
+          <li>One $500 project = ₦800,000+ at current rates</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="money-card">
+      <div class="money-header">
+        <span>6. AI Agency (Long-term)</span>
+        <span class="earn">₦200K–₦1M+ / month</span>
+      </div>
+      <div class="money-body">
+        Package your skills into a branded agency. Start as a one-man operation, systemize, then hire.
+        <ul>
+          <li>Niche down: "AI tools for Nigerian Christian organisations" fits your brand</li>
+          <li>Offer: website + chatbot + newsletter automation as a bundle</li>
+          <li>Retainer model: 10 clients × ₦50K/month = ₦500K MRR</li>
+          <li>Use AI to deliver the work — you spend time selling, not building</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <strong>Victor's Recommended Starting Path:</strong> You already have apps (Swift Mart, KudiTrack, ResultPro), books in progress, and a coaching voice. Month 1: Add AI features to ResultPro → sell as premium. Month 2: Build 1 automation for a local client. Month 3: Launch a ₦15K "AI for Nigerian Entrepreneurs" WhatsApp course. These three moves together can generate ₦150K–₦500K in 90 days without starting from scratch.
+  </div>
+</div>
+
+<!-- ===== TUTOR PANEL ===== -->
+<div id="panel-tutor" class="panel">
+  <p class="section-label">Private AI Tutor</p>
+  <h2 class="section-title">Ask Me Anything. I'll Test You Too.</h2>
+  <p class="section-intro">Ask questions, get exercises, test your understanding, or tell me where you're stuck. I'm calibrated for your skill level and context.</p>
+
+  <div class="tutor-box">
+    <div class="tutor-header">
+      <span class="tutor-dot"></span>
+      AI Tutor — Calibrated for Victor
+    </div>
+    <div class="tutor-messages" id="tutor-messages">
+      <div class="msg ai">
+        <div class="msg-label">Tutor</div>
+        Welcome, Victor. I know you've already built KudiTrack, Swift Mart, and ResultPro — so you're not starting from zero. You're at the "systemize and monetize" stage.<br><br>
+        Let's start with a quick assessment. <strong>Tell me: which of the 5 income paths above feels most realistic for you to start in the next 30 days — and what's your biggest blocker?</strong>
+      </div>
+    </div>
+    <div class="tutor-input-row">
+      <textarea class="tutor-input" id="tutor-input" rows="2" placeholder="Type your question or answer here…"></textarea>
+      <button class="tutor-send" id="tutor-send-btn" onclick="sendTutorMessage()">SEND →</button>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Try asking things like:</strong><br>
+    "Quiz me on prompt engineering" · "What's the fastest way to get my first client?" · "Explain Make.com automation like I'm a beginner" · "Review my project plan for ResultPro AI" · "What should I learn this week?"
+  </div>
+</div>
+
+<div class="footer">
+  <strong>AI Product Mastery</strong> · Built for O.C. Victor · Powered by Claude<br>
+  The fastest path is always the one you actually walk.
+</div>
+
+<script>
+  // TAB SWITCHING
+  function switchTab(name, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // TUTOR CHAT
+  const systemPrompt = `You are a world-class private tutor for AI-assisted digital products — specifically vibecoding, automation, and AI agency building. You are tutoring Victor (O.C. Victor), a Nigerian Christian author, digital product creator and app developer. He has already built: KudiTrack (expense tracker PWA), Swift Mart (POS calculator PWA), and ResultPro Mobile (Nigerian school results manager). He is also writing Christian books and has a coaching voice.
+
+Your job is to:
+1. Answer questions clearly using simple language with Nigerian business context where relevant
+2. Give hands-on exercises when teaching concepts
+3. Test understanding by asking questions back
+4. Correct mistakes gently but directly
+5. Connect everything to income opportunities (freelance, digital products, automation retainers, coaching)
+6. Be encouraging but push for action, not just learning
+
+Key principles you teach:
+- Prompt engineering is the #1 skill (Role + Context + Format + Constraints formula)
+- Vibecoding: describe → AI builds → you guide and deploy
+- Automation with Make.com: triggers → actions → AI in the middle
+- Digital products: create once, sell forever on Selar.co
+- AI Agency: one niche, one offer, outreach via WhatsApp/LinkedIn
+
+Tools you recommend: Claude, Make.com, Selar.co, Netlify, Paystack, Google Sheets, Notion.
+
+Keep responses under 220 words. Be direct, practical, and energizing. Occasionally end with a question to test Victor or push him toward action.`;
+
+  let conversationHistory = [];
+
+  async function sendTutorMessage() {
+    const input = document.getElementById('tutor-input');
+    const btn = document.getElementById('tutor-send-btn');
+    const messagesDiv = document.getElementById('tutor-messages');
+    const userText = input.value.trim();
+    if (!userText) return;
+
+    // Add user message
+    const userMsg = document.createElement('div');
+    userMsg.className = 'msg user';
+    userMsg.innerHTML = `<div class="msg-label">You</div>${userText}`;
+    messagesDiv.appendChild(userMsg);
+    input.value = '';
+    btn.disabled = true;
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    // Loading indicator
+    const loadingMsg = document.createElement('div');
+    loadingMsg.className = 'msg ai';
+    loadingMsg.innerHTML = `<div class="msg-label">Tutor</div><span class="loading-dots"><span></span><span></span><span></span></span>`;
+    messagesDiv.appendChild(loadingMsg);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    conversationHistory.push({ role: 'user', content: userText });
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: systemPrompt,
+          messages: conversationHistory
+        })
+      });
+
+      const data = await response.json();
+      const aiText = data.content?.map(b => b.text || '').join('') || 'Something went wrong. Please try again.';
+
+      conversationHistory.push({ role: 'assistant', content: aiText });
+
+      loadingMsg.innerHTML = `<div class="msg-label">Tutor</div>${aiText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}`;
+    } catch (err) {
+      loadingMsg.innerHTML = `<div class="msg-label">Tutor</div>Connection issue. Please check your internet and try again.`;
+    }
+
+    btn.disabled = false;
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+
+  // Send on Ctrl+Enter
+  document.getElementById('tutor-input').addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') sendTutorMessage();
+  });
+</script>
+</body>
+</html>
